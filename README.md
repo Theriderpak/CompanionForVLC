@@ -52,6 +52,15 @@ start with Windows, or quit.
   tick **Show the time in the preview**, and compare it with VLC's own hover time.
   If they differ, calibrate again, pointing at the very ends of the line.
 
+## Support
+
+Companion for VLC is free and always will be. If it's useful to you and you'd like to
+say thanks, you can [support the developer here](https://theriderpak.gumroad.com/l/companion-for-vlc)
+(pay what you like). It helps with bug fixes and new features. The same link is behind
+the **Support the developer** button in the app's control window; the app itself never
+connects to the internet, and that button only opens the page in your browser when you
+click it. Starring the repo on GitHub helps too.
+
 ## Uninstall
 
 Settings, Apps, **Companion for VLC**, Uninstall.
