@@ -8,8 +8,8 @@ by VideoLAN.
 
 ## Features
 
-* **Seek bar preview:** a YouTube-style thumbnail with the time when you hover VLC's
-  seek bar. VLC has no such feature and can't be extended to draw one, so Companion
+* **Seek bar preview:** a YouTube-style thumbnail when you hover VLC's seek bar
+  (VLC's own tooltip already shows the time). VLC has no such feature and can't be extended to draw one, so Companion
   for VLC watches the mouse and shows a preview frame above the cursor.
 
 More features can be added to the same app. Each one has an on/off switch in the
@@ -48,8 +48,9 @@ start with Windows, or quit.
 * Live streams, network URLs and anything that can't be matched to a local file get
   no preview (it never shows frames from a different video). If VLC shows a title
   that is neither the file name nor the file's embedded title, there is no preview.
-* The seek bar position comes from calibration. If the time shown doesn't match
-  VLC's own hover tooltip, calibrate again, pointing at the very ends of the line.
+* The seek bar position comes from calibration. To check it, open the control window,
+  tick **Show the time in the preview**, and compare it with VLC's own hover time.
+  If they differ, calibrate again, pointing at the very ends of the line.
 
 ## Uninstall
 
