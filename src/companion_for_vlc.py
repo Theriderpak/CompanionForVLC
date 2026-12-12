@@ -87,6 +87,7 @@ DEFAULT_CFG = {
     "thumb_width": 240,
     "thumb_count": 600,       # thumbnails per video (longer videos = coarser steps)
     "accurate_seek": False,   # True = always exact frames (slower while moving)
+    "show_time": False,       # our own time label (VLC already shows the time)
     "profiles": {},           # seek bar positions saved by Calibrate
     "features": {             # switch features on/off (control window)
         "seek_preview": True,
@@ -416,6 +417,15 @@ def control_window(cfg):
 
     tk.Checkbutton(root, text="Seek bar preview (thumbnail when hovering VLC's seek bar)",
                    variable=preview_var, command=toggle_preview).pack(padx=20, anchor="w")
+
+    time_var = tk.BooleanVar(value=cfg.get("show_time", False))
+
+    def toggle_time():
+        cfg["show_time"] = time_var.get()
+        save_cfg(cfg)
+
+    tk.Checkbutton(root, text="Show the time in the preview (handy when calibrating)",
+                   variable=time_var, command=toggle_time).pack(padx=20, anchor="w")
     tk.Button(root, text="Calibrate seek bar...", width=30,
               command=lambda: CalibrateDialog(root, cfg)).pack(pady=(8, 3))
 
@@ -522,7 +532,7 @@ def match_title(name, cands):
 
 # ------------------------------------------------------------------ overlay -
 class Overlay:
-    def __init__(self, root, thumb_w):
+    def __init__(self, root, thumb_w, show_time=False):
         self.win = tk.Toplevel(root)
         self.win.withdraw()
         self.win.overrideredirect(True)
@@ -530,15 +540,16 @@ class Overlay:
         self.win.attributes("-alpha", 0.97)
         self.win.configure(bg="#111111")
         self.img_lbl = tk.Label(self.win, bg="#000000", bd=0)
-        self.img_lbl.pack(padx=2, pady=(2, 0))
+        self.img_lbl.pack(padx=2, pady=2)
         self.txt = tk.Label(self.win, fg="white", bg="#111111",
                             font=("Segoe UI", 10, "bold"))
-        self.txt.pack(pady=(2, 3))
         self.placeholder = ImageTk.PhotoImage(
             Image.new("RGB", (thumb_w, thumb_w * 9 // 16), "#000000"))
         self.visible = False
         self._last = None
         self._ref = None
+        self.show_time = None
+        self.set_show_time(show_time)  # VLC already shows the time, so off by default
         self.win.update_idletasks()
         try:  # click-through + never takes focus
             hwnd = user32.GetParent(self.win.winfo_id()) or self.win.winfo_id()
@@ -547,8 +558,20 @@ class Overlay:
         except Exception:
             pass
 
+    def set_show_time(self, on):
+        on = bool(on)
+        if on == self.show_time:
+            return
+        self.show_time = on
+        if on:
+            self.txt.pack(pady=(0, 3))
+        else:
+            self.txt.pack_forget()
+        self._last = None
+
     def show(self, photo, text, cx, bar_y, min_x, max_x):
         photo = photo or self.placeholder
+        text = text if self.show_time else ""
         key = (id(photo), text)
         if key != self._last:
             self.img_lbl.configure(image=photo)
@@ -580,7 +603,7 @@ class App:
         self.ffmpeg = ffmpeg
         self.ffprobe = ffprobe
         self.root = root
-        self.overlay = Overlay(self.root, cfg["thumb_width"])
+        self.overlay = Overlay(self.root, cfg["thumb_width"], cfg.get("show_time", False))
 
         self.path = None
         self.length = 0.0
@@ -800,6 +823,8 @@ class App:
                 fresh = load_cfg()
                 self.cfg["profiles"] = fresh["profiles"]
                 self.cfg["features"] = fresh["features"]
+                self.cfg["show_time"] = fresh.get("show_time", False)
+                self.overlay.set_show_time(self.cfg["show_time"])
         except OSError:
             pass
 
