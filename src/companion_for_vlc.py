@@ -35,6 +35,7 @@ import threading
 import time
 import urllib.parse
 import urllib.request
+import webbrowser
 from ctypes import wintypes
 from io import BytesIO
 
@@ -79,6 +80,7 @@ except ImportError:
     sys.exit(1)
 
 APP_NAME = "Companion for VLC"
+SUPPORT_URL = "https://theriderpak.gumroad.com/l/companion-for-vlc"  # opened only when clicked
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 RUN_VALUE = "CompanionForVLC"
 
@@ -428,6 +430,8 @@ def control_window(cfg):
                    variable=time_var, command=toggle_time).pack(padx=20, anchor="w")
     tk.Button(root, text="Calibrate seek bar...", width=30,
               command=lambda: CalibrateDialog(root, cfg)).pack(pady=(8, 3))
+    tk.Button(root, text="Support the developer", width=30,
+              command=lambda: webbrowser.open(SUPPORT_URL)).pack(pady=3)
 
     var = tk.BooleanVar(value=autostart_enabled())
     tk.Checkbutton(root, text="Start with Windows", variable=var,
